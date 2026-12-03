@@ -1,0 +1,51 @@
+﻿:host {
+  display: block;
+  height: 100dvh;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--hv-sidebar-width) minmax(0, 1fr);
+  height: 100%;
+}
+
+.shell__nav {
+  position: relative;
+  z-index: 2;
+}
+
+.shell__main {
+  position: relative;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: var(--hv-radius-sm);
+  background: var(--hv-accent-strong);
+  color: var(--hv-on-accent);
+  font-weight: 600;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .shell__nav {
+    order: 2;
+  }
+}

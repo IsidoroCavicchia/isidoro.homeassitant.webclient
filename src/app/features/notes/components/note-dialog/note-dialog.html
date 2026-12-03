@@ -1,0 +1,43 @@
+<form class="hv-dialog-form" (submit)="submit($event)" novalidate>
+  <label class="hv-field">
+    Titre
+    <input class="hv-input" type="text" autocomplete="off" autofocus [formField]="noteForm.title" />
+  </label>
+  @if (noteForm.title().touched() && noteForm.title().invalid()) {
+    <p class="hv-error" role="alert">{{ noteForm.title().errors()[0]?.message }}</p>
+  }
+
+  <label class="hv-field">
+    Contenu
+    <textarea class="hv-input" rows="5" [formField]="noteForm.content"></textarea>
+  </label>
+  @if (noteForm.content().invalid()) {
+    <p class="hv-error" role="alert">{{ noteForm.content().errors()[0]?.message }}</p>
+  }
+
+  <div class="hv-field" role="radiogroup" aria-label="Couleur de la note">
+    Couleur
+    <div class="swatches">
+      @for (option of colors; track option.value) {
+        <button
+          type="button"
+          class="swatch"
+          role="radio"
+          [attr.data-color]="option.value"
+          [attr.aria-checked]="color() === option.value"
+          [attr.aria-label]="option.label"
+          (click)="color.set(option.value)"
+        >
+          @if (color() === option.value) {
+            <app-icon name="check" />
+          }
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="hv-dialog-actions">
+    <button type="button" class="hv-btn hv-btn--ghost" (click)="dialogRef.close()">Annuler</button>
+    <button type="submit" class="hv-btn">{{ isEdit ? 'Enregistrer' : 'Créer' }}</button>
+  </div>
+</form>

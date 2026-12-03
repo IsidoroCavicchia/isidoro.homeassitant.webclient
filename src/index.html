@@ -1,11 +1,19 @@
-<!doctype html>
-<html lang="en">
+﻿<!doctype html>
+<html lang="fr" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <title>IsidoroHomeassistantWebclient</title>
+  <title>Maison</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script>
+    // Applique le thème mémorisé avant le premier rendu pour éviter un flash.
+    try {
+      var saved = JSON.parse(localStorage.getItem('ha.theme'));
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    } catch (e) { /* stockage indisponible */ }
+  </script>
 </head>
 <body>
   <app-root></app-root>

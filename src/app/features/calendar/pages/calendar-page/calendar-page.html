@@ -1,0 +1,80 @@
+<div class="hv-page">
+  <app-page-header heading="Calendrier" subtitle="Événements fictifs du profil actif">
+    <button type="button" class="hv-btn hv-btn--ghost" (click)="goToToday()">Aujourd'hui</button>
+  </app-page-header>
+
+  <div class="layout">
+    <section class="month hv-surface" aria-label="Vue mensuelle">
+      <header class="month__nav">
+        <button type="button" class="hv-icon-btn" aria-label="Mois précédent" (click)="shiftMonth(-1)">
+          <app-icon name="chevron-left" />
+        </button>
+        <h2 class="hv-cap" aria-live="polite">{{ viewDate() | date: 'MMMM y' }}</h2>
+        <button type="button" class="hv-icon-btn" aria-label="Mois suivant" (click)="shiftMonth(1)">
+          <app-icon name="chevron-right" />
+        </button>
+      </header>
+
+      <ul class="weekdays" aria-hidden="true">
+        @for (day of weekdays; track day) {
+          <li>{{ day }}</li>
+        }
+      </ul>
+
+      <ol class="days">
+        @for (cell of cells(); track cell.key) {
+          <li>
+            <button
+              type="button"
+              class="day"
+              [class.is-outside]="!cell.inMonth"
+              [class.is-today]="cell.key === todayKey()"
+              [class.is-selected]="cell.key === selectedKey()"
+              [attr.aria-pressed]="cell.key === selectedKey()"
+              [attr.aria-current]="cell.key === todayKey() ? 'date' : null"
+              [attr.aria-label]="(cell.date | date: 'EEEE d MMMM') + ', ' + cell.events.length + ' événement(s)'"
+              (click)="select(cell.key, cell.date)"
+            >
+              <span class="day__num">{{ cell.date.getDate() }}</span>
+              <span class="day__dots" aria-hidden="true">
+                @for (event of cell.events.slice(0, 3); track event.id) {
+                  <span class="dot" [attr.data-type]="event.type"></span>
+                }
+              </span>
+            </button>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <section class="agenda hv-surface" aria-label="Agenda du jour sélectionné">
+      <h2 class="hv-cap">{{ selectedDate() | date: 'EEEE d MMMM' }}</h2>
+      @if (selectedEvents().length > 0) {
+        <ul class="agenda__list">
+          @for (event of selectedEvents(); track event.id) {
+            <li class="event" [attr.data-type]="event.type">
+              <div class="event__time">
+                <span>{{ event.start }}</span>
+                <span>{{ event.end }}</span>
+              </div>
+              <div class="event__body">
+                <p class="event__title">{{ event.title }}</p>
+                <p class="event__meta">
+                  {{ typeLabels[event.type] }} · {{ event.durationMin }} min
+                  @if (event.location) {
+                    · {{ event.location }}
+                  }
+                </p>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="hv-empty">
+          <app-icon name="calendar" style="--icon-size: 2.2rem" />
+          <p>Aucun événement ce jour-là.</p>
+        </div>
+      }
+    </section>
+  </div>
+</div>

@@ -1,0 +1,163 @@
+:host {
+  display: block;
+  height: 100%;
+  min-width: 0;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: 1.5rem;
+}
+
+.agenda {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--hv-border);
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 0.5rem;
+
+  strong {
+    font-family: var(--hv-font-display);
+    font-size: 3rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  span {
+    font-size: 1.05rem;
+    line-height: 1.2;
+  }
+}
+
+.mails__list {
+  border-top: 1px solid var(--hv-border);
+}
+
+.mail {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--hv-touch);
+  padding: 0.35rem 0.25rem;
+  border-radius: var(--hv-radius-sm);
+  text-decoration: none;
+  transition: background-color var(--hv-duration) var(--hv-ease);
+
+  &:hover {
+    background: var(--hv-surface-raised);
+  }
+}
+
+.mail__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.mail__sender {
+  font-weight: 600;
+}
+
+.mail__preview {
+  overflow: hidden;
+  color: var(--hv-text-muted);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mail__time {
+  align-self: flex-start;
+  padding-top: 0.2rem;
+  color: var(--hv-text-muted);
+  font-size: 0.85rem;
+}
+
+.dot {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--hv-event-work);
+
+  &--read {
+    background: var(--hv-text-subtle);
+    opacity: 0.6;
+  }
+
+  &[data-type='call'] {
+    background: var(--hv-event-call);
+  }
+
+  &[data-type='sport'] {
+    background: var(--hv-event-sport);
+  }
+
+  &[data-type='family'] {
+    background: var(--hv-event-family);
+  }
+}
+
+.agenda__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--hv-touch);
+  color: var(--hv-accent);
+  font-family: var(--hv-font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.agenda__list {
+  display: grid;
+  gap: 0.35rem;
+  border-top: 1px solid var(--hv-border);
+  padding-top: 0.5rem;
+}
+
+.event {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 0.4rem 0;
+
+  .dot {
+    margin-top: 0.4rem;
+  }
+
+  > span:last-child {
+    display: grid;
+  }
+}
+
+.event__time {
+  color: var(--hv-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.event__title {
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .agenda {
+    padding: 0.5rem 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--hv-border);
+  }
+}

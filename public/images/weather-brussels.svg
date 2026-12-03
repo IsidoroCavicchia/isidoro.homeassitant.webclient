@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a63cf"/>
+      <stop offset="0.6" stop-color="#6aa7ec"/>
+      <stop offset="1" stop-color="#e6c7ae"/>
+    </linearGradient>
+    <radialGradient id="ball" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.45" stop-color="#b9c2d6"/>
+      <stop offset="1" stop-color="#5f6c88"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#sky)"/>
+  <g fill="#ffffff" opacity="0.35">
+    <ellipse cx="420" cy="90" rx="80" ry="16"/><ellipse cx="500" cy="112" rx="60" ry="12"/><ellipse cx="300" cy="60" rx="50" ry="10"/>
+  </g>
+  <g fill="#6d7fa3" opacity="0.85">
+    <rect x="360" y="270" width="26" height="80"/><rect x="392" y="250" width="30" height="100"/>
+    <rect x="430" y="284" width="24" height="66"/><rect x="460" y="262" width="34" height="88"/>
+    <rect x="500" y="290" width="28" height="60"/><rect x="534" y="272" width="26" height="78"/>
+  </g>
+  <path d="M0 340 C120 322 240 334 360 330 C480 326 560 334 640 322 V420 H0z" fill="#3c6e3a"/>
+  <g transform="translate(40 185) scale(0.72)">
+  <g stroke="#9aa6bf" stroke-width="5" stroke-linecap="round">
+    <path d="M190 170 L120 215 M190 170 L260 215 M120 215 L190 260 M260 215 L190 260 M120 215 L120 305 M260 215 L260 305 M190 260 L120 305 M190 260 L260 305 M120 305 L190 350 M260 305 L190 350 M100 260 L190 260 M190 260 L280 260 M190 170 L190 350"/>
+  </g>
+  <g fill="url(#ball)">
+    <circle cx="190" cy="170" r="20"/><circle cx="120" cy="215" r="20"/><circle cx="260" cy="215" r="20"/>
+    <circle cx="190" cy="260" r="22"/><circle cx="120" cy="305" r="20"/><circle cx="260" cy="305" r="20"/>
+    <circle cx="190" cy="350" r="20"/><circle cx="96" cy="260" r="16"/><circle cx="284" cy="260" r="16"/>
+  </g>
+  </g>
+  <path d="M0 370 C100 352 220 366 340 360 C460 354 560 366 640 356 V420 H0z" fill="#2c5a2f"/>
+  <g fill="#244d28">
+    <circle cx="40" cy="362" r="30"/><circle cx="90" cy="372" r="26"/><circle cx="350" cy="372" r="30"/>
+    <circle cx="420" cy="380" r="26"/><circle cx="560" cy="372" r="32"/><circle cx="610" cy="380" r="26"/>
+  </g>
+</svg>

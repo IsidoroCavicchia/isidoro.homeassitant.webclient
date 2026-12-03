@@ -1,0 +1,128 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  height: 100%;
+  padding: 1rem 0;
+  background: var(--hv-sidebar-bg);
+  border-right: 1px solid var(--hv-border);
+  backdrop-filter: blur(24px);
+}
+
+.brand {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0 auto 1rem;
+  border: 2px solid var(--hv-accent);
+  border-radius: 50%;
+  color: var(--hv-accent);
+}
+
+.nav {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.nav__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 5.25rem;
+  color: var(--hv-text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color var(--hv-duration) var(--hv-ease),
+    color var(--hv-duration) var(--hv-ease);
+
+  --icon-size: 1.75rem;
+
+  &:hover {
+    background: var(--hv-surface-raised);
+    color: var(--hv-text);
+  }
+
+  &.is-active {
+    background: var(--hv-accent-strong);
+    color: var(--hv-on-accent);
+    box-shadow: 0 0 24px -4px var(--hv-accent-strong);
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+.foot {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  margin-top: auto;
+}
+
+.theme {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--hv-touch);
+  padding: 3px;
+  border: 1px solid var(--hv-border);
+  border-radius: var(--hv-radius-pill);
+  background: var(--hv-surface-raised);
+  color: var(--hv-text-muted);
+}
+
+.theme__option {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  transition:
+    background-color var(--hv-duration) var(--hv-ease),
+    color var(--hv-duration) var(--hv-ease);
+
+  &.is-on {
+    background: var(--hv-accent-strong);
+    color: var(--hv-on-accent);
+  }
+}
+
+@media (max-width: 720px) {
+  .sidebar {
+    flex-direction: row;
+    padding: 0;
+    border-right: 0;
+    border-top: 1px solid var(--hv-border);
+  }
+
+  .brand,
+  .foot {
+    display: none;
+  }
+
+  .nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    width: 100%;
+  }
+
+  .nav__link {
+    min-height: 4rem;
+    gap: 0.2rem;
+    font-size: 0.7rem;
+
+    --icon-size: 1.5rem;
+  }
+}

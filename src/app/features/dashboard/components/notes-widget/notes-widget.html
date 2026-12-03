@@ -1,0 +1,55 @@
+<app-widget-card heading="Mes notes &amp; Rappels" icon="note" accent="amber" linkTo="/notes">
+  <div class="notes">
+    @if (pinned(); as note) {
+      <a class="postit" routerLink="/notes" [attr.data-color]="note.color" [attr.aria-label]="'Note épinglée : ' + note.title">
+        <app-icon class="postit__pin" name="pin" style="--icon-size: 1.4rem" />
+        <span class="postit__text">{{ note.title }}</span>
+      </a>
+    } @else {
+      <a class="postit postit--empty" routerLink="/notes">
+        <app-icon name="pin" />
+        <span>Épinglez une note depuis la page Notes</span>
+      </a>
+    }
+
+    <div class="tasks">
+      <div class="tasks__bar">
+        <div class="hv-segmented" role="group" aria-label="Filtrer les tâches">
+          <button type="button" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">Toutes</button>
+          <button type="button" [attr.aria-pressed]="filter() === 'todo'" (click)="filter.set('todo')">
+            À faire ({{ tasksService.remaining() }})
+          </button>
+        </div>
+        <button type="button" class="hv-icon-btn" aria-label="Ajouter une tâche" (click)="openAddTask()">
+          <app-icon name="plus" />
+        </button>
+      </div>
+
+      @if (visibleTasks().length > 0) {
+        <ul class="tasks__list">
+          @for (task of visibleTasks(); track task.id) {
+            <li class="task">
+              <label class="task__label">
+                <input type="checkbox" [checked]="task.done" (change)="tasksService.toggle(task.id)" />
+                <span [class.is-done]="task.done">{{ task.title }}</span>
+              </label>
+              <button
+                type="button"
+                class="hv-icon-btn task__remove"
+                [attr.aria-label]="'Supprimer la tâche ' + task.title"
+                (click)="tasksService.remove(task.id)"
+              >
+                <app-icon name="trash" style="--icon-size: 1.2rem" />
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="hv-empty">
+          <app-icon name="check" />
+          <p>{{ filter() === 'todo' ? 'Tout est fait, bravo !' : 'Aucune tâche pour le moment.' }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</app-widget-card>
