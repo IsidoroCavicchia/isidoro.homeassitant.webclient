@@ -1,0 +1,57 @@
+<header class="head" [class.head--plain]="!prefs().showPanorama">
+  @if (prefs().showPanorama) {
+    <div class="head__banner" aria-hidden="true">
+      <img ngSrc="images/panorama.svg" fill priority alt="" />
+    </div>
+  }
+
+  <div class="head__bar">
+    <app-profile-switcher variant="pill" />
+
+    <div class="head__clock">
+      <div class="head__time">
+        <p class="head__hour">{{ now() | date: timeFormat() }}</p>
+        <p class="head__date hv-cap">{{ now() | date: 'EEEE d MMMM y' }}</p>
+      </div>
+      <button
+        type="button"
+        class="head__bell"
+        aria-haspopup="dialog"
+        [attr.aria-label]="'Notifications : ' + notificationCount()"
+        (click)="notifications.toggle($event)"
+      >
+        <app-icon name="bell" style="--icon-size: 1.75rem" />
+        @if (notificationCount() > 0) {
+          <span class="head__badge" aria-hidden="true">{{ notificationCount() }}</span>
+        }
+      </button>
+    </div>
+  </div>
+
+  <div class="head__hello">
+    <h1>Bonjour {{ profile().name }} <span aria-hidden="true">👋</span></h1>
+    <p>Voici un aperçu de votre journée</p>
+  </div>
+
+  <p-popover #notifications ariaLabel="Notifications">
+    <div class="hv-menu">
+      @if (notificationCount() === 0) {
+        <p class="hv-menu__hint">Aucune notification.</p>
+      }
+      @if (unreadMails() > 0) {
+        <a class="hv-menu__item" routerLink="/mail" (click)="notifications.hide()">
+          <app-icon name="mail" />
+          <span class="hv-menu__label">
+            {{ unreadMails() }} {{ unreadMails() > 1 ? 'nouveaux mails' : 'nouveau mail' }}
+          </span>
+        </a>
+      }
+      @if (nextEvent(); as event) {
+        <a class="hv-menu__item" routerLink="/calendar" (click)="notifications.hide()">
+          <app-icon name="calendar" />
+          <span class="hv-menu__label">{{ event.start }} · {{ event.title }}</span>
+        </a>
+      }
+    </div>
+  </p-popover>
+</header>

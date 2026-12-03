@@ -1,0 +1,55 @@
+<app-widget-card heading="Mes mails &amp; Agenda" icon="mail" linkTo="/mail">
+  <div class="split">
+    <section class="mails" aria-label="Mails récents">
+      <p class="count">
+        <strong>{{ unreadCount() }}</strong>
+        <span>{{ unreadCount() > 1 ? 'nouveaux' : 'nouveau' }}<br />{{ unreadCount() > 1 ? 'mails' : 'mail' }}</span>
+      </p>
+      @if (latestMails().length > 0) {
+        <ul class="mails__list">
+          @for (mail of latestMails(); track mail.id) {
+            <li>
+              <a class="mail" routerLink="/mail" [queryParams]="{ id: mail.id }">
+                <span class="dot" [class.dot--read]="!mail.unread" aria-hidden="true"></span>
+                <span class="mail__text">
+                  <span class="mail__sender">
+                    {{ mail.sender }}
+                    @if (mail.unread) {
+                      <span class="hv-visually-hidden">(non lu)</span>
+                    }
+                  </span>
+                  <span class="mail__preview">{{ mail.preview }}</span>
+                </span>
+                <span class="mail__time">{{ mail.time }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="hv-empty"><app-icon name="mail" /><p>Aucun mail pour le moment.</p></div>
+      }
+    </section>
+
+    <section class="agenda" aria-label="Agenda du jour">
+      <a class="agenda__title" routerLink="/calendar">
+        <app-icon name="calendar" />
+        Aujourd'hui
+      </a>
+      @if (events().length > 0) {
+        <ul class="agenda__list">
+          @for (event of events(); track event.id) {
+            <li class="event">
+              <span class="dot" [attr.data-type]="event.type" aria-hidden="true"></span>
+              <span>
+                <span class="event__time">{{ event.start }} – {{ event.end }}</span>
+                <span class="event__title">{{ event.title }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="hv-empty"><app-icon name="calendar" /><p>Rien de prévu aujourd'hui.</p></div>
+      }
+    </section>
+  </div>
+</app-widget-card>

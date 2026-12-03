@@ -1,0 +1,127 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  color: var(--hv-accent);
+
+  p {
+    display: grid;
+    color: var(--hv-text);
+  }
+
+  strong {
+    font-family: var(--hv-font-display);
+    font-size: 1.5rem;
+  }
+
+  span {
+    color: var(--hv-text-muted);
+    font-size: 0.9rem;
+  }
+}
+
+.rooms {
+  justify-self: start;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.room {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.room__title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--hv-font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.devices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1rem;
+}
+
+.device {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  transition: border-color var(--hv-duration) var(--hv-ease);
+
+  &.is-on {
+    border-color: var(--hv-accent);
+  }
+}
+
+.device__head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.device__icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--hv-surface-raised);
+  color: var(--hv-text-muted);
+  transition:
+    background-color var(--hv-duration) var(--hv-ease),
+    color var(--hv-duration) var(--hv-ease);
+
+  .is-on & {
+    background: var(--hv-accent-strong);
+    color: var(--hv-on-accent);
+  }
+}
+
+.device__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.device__name {
+  font-weight: 600;
+}
+
+.device__state {
+  color: var(--hv-text-muted);
+  font-size: 0.85rem;
+}
+
+.device__slider {
+  width: 100%;
+  margin: 0;
+}
+
+.device__temp {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.device__temp-value {
+  font-family: var(--hv-font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.device__temp .hv-btn {
+  width: var(--hv-touch);
+  padding: 0;
+  font-size: 1.4rem;
+}

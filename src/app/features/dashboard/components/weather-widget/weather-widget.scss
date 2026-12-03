@@ -1,0 +1,138 @@
+:host {
+  display: block;
+  height: 100%;
+  min-width: 0;
+}
+
+.weather {
+  position: relative;
+  height: 100%;
+  min-height: 19rem;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--hv-on-image);
+}
+
+.weather__bg {
+  z-index: -2;
+  object-fit: cover;
+  object-position: left bottom;
+}
+
+.weather__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(8, 20, 70, 0.2) 0%, rgba(8, 20, 70, 0.45) 55%, rgba(8, 20, 70, 0.75) 100%);
+}
+
+.weather__content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.25rem 1.5rem;
+  text-shadow: 0 1px 6px rgba(0, 10, 50, 0.4);
+}
+
+.weather__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+
+  h2 {
+    font-family: var(--hv-font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+}
+
+.weather__city {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 500;
+}
+
+.weather__main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.weather__now {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.weather__temp {
+  font-family: var(--hv-font-display);
+  font-size: clamp(3.5rem, 5vw, 4.5rem);
+  font-weight: 300;
+  line-height: 1;
+
+  span {
+    font-size: 0.5em;
+    vertical-align: top;
+  }
+}
+
+.weather__cond {
+  font-size: 1.1rem;
+}
+
+.weather__range {
+  font-size: 0.85rem;
+  opacity: 0.92;
+}
+
+.weather__forecast {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.35);
+
+  li {
+    display: grid;
+    grid-template-columns: 2rem 2.5rem auto;
+    align-items: center;
+    gap: 0.6rem;
+  }
+}
+
+.weather__minmax {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.weather__foot {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+
+  p {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .weather__bg {
+    object-position: right bottom;
+  }
+
+  .weather__main {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .weather__forecast {
+    padding-left: 0;
+    border-left: 0;
+  }
+}

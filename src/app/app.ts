@@ -1,12 +1,19 @@
-import { Component, signal } from '@angular/core';
+﻿import { Component, ElementRef, viewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { AppSidebar } from './shared/components/app-sidebar/app-sidebar';
+import { Toaster } from './shared/components/toaster/toaster';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.scss',
+  imports: [AppSidebar, RouterOutlet, Toaster],
   templateUrl: './app.html',
+  styleUrl: './app.scss',
 })
 export class App {
-  protected readonly title = signal('isidoro.homeassistant.webclient');
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
+
+  protected skipToContent(event: Event): void {
+    event.preventDefault();
+    this.main().nativeElement.focus();
+  }
 }

@@ -1,0 +1,37 @@
+<nav class="sidebar" aria-label="Navigation principale">
+  <div class="brand" aria-hidden="true">
+    <app-icon name="bolt" />
+  </div>
+
+  <ul class="nav">
+    @for (item of items; track item.path) {
+      <li>
+        <a
+          class="nav__link"
+          [routerLink]="item.path"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: item.exact }"
+          ariaCurrentWhenActive="page"
+        >
+          <app-icon [name]="item.icon" />
+          <span>{{ item.label }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+
+  <div class="foot">
+    <button
+      type="button"
+      class="theme"
+      role="switch"
+      aria-label="Thème clair"
+      [attr.aria-checked]="!theme.isDark()"
+      (click)="theme.toggle()"
+    >
+      <span class="theme__option" [class.is-on]="theme.isDark()"><app-icon name="moon" style="--icon-size: 1.1rem" /></span>
+      <span class="theme__option" [class.is-on]="!theme.isDark()"><app-icon name="sun" style="--icon-size: 1.1rem" /></span>
+    </button>
+    <app-profile-switcher variant="avatar" />
+  </div>
+</nav>

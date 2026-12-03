@@ -1,0 +1,50 @@
+<div class="hv-page">
+  <app-page-header heading="Notes" subtitle="Notes fictives du profil actif, enregistrées localement">
+    <button type="button" class="hv-btn" (click)="openEditor()">
+      <app-icon name="plus" style="--icon-size: 1.25rem" />
+      Nouvelle note
+    </button>
+  </app-page-header>
+
+  @if (sortedNotes().length > 0) {
+    <ul class="grid">
+      @for (note of sortedNotes(); track note.id) {
+        <li>
+          <article class="note" [attr.data-color]="note.color">
+            <h2 class="note__title">
+              {{ note.title }}
+              @if (note.pinned) {
+                <span class="hv-visually-hidden">(épinglée)</span>
+              }
+            </h2>
+            <p class="note__content">{{ note.content }}</p>
+            <footer class="note__actions">
+              <button
+                type="button"
+                class="hv-icon-btn"
+                [class.is-on]="note.pinned"
+                [attr.aria-pressed]="note.pinned"
+                [attr.aria-label]="'Épingler la note ' + note.title"
+                (click)="togglePin(note)"
+              >
+                <app-icon name="pin" />
+              </button>
+              <button type="button" class="hv-icon-btn" [attr.aria-label]="'Modifier la note ' + note.title" (click)="openEditor(note)">
+                <app-icon name="edit" />
+              </button>
+              <button type="button" class="hv-icon-btn" [attr.aria-label]="'Supprimer la note ' + note.title" (click)="remove(note)">
+                <app-icon name="trash" />
+              </button>
+            </footer>
+          </article>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="hv-empty hv-surface">
+      <app-icon name="note" style="--icon-size: 2.5rem" />
+      <p>Aucune note pour le moment.</p>
+      <button type="button" class="hv-btn" (click)="openEditor()">Créer une note</button>
+    </div>
+  }
+</div>

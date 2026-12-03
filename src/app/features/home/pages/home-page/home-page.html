@@ -1,0 +1,100 @@
+<div class="hv-page">
+  <app-page-header heading="Maison" subtitle="Pièces et appareils simulés, aucune commande réelle n'est envoyée" />
+
+  <ul class="stats">
+    <li class="stat hv-surface">
+      <app-icon name="bulb" style="--icon-size: 2rem" />
+      <p><strong>{{ home.lightsOn() }} / {{ home.lightsTotal() }}</strong><span>lumières allumées</span></p>
+    </li>
+    <li class="stat hv-surface">
+      <app-icon name="thermometer" style="--icon-size: 2rem" />
+      <p>
+        <strong>
+          @if (home.averageTemperature(); as temp) {
+            {{ temp | number: '1.0-1' : 'fr' }} °C
+          } @else {
+            —
+          }
+        </strong>
+        <span>consigne moyenne</span>
+      </p>
+    </li>
+    <li class="stat hv-surface">
+      <app-icon name="bolt" style="--icon-size: 2rem" />
+      <p><strong>{{ home.powerWatts() }} W</strong><span>prises actives</span></p>
+    </li>
+  </ul>
+
+  <div class="hv-segmented rooms" role="group" aria-label="Filtrer par pièce">
+    <button type="button" [attr.aria-pressed]="selectedRoom() === 'all'" (click)="selectedRoom.set('all')">Toutes</button>
+    @for (room of home.rooms(); track room.id) {
+      <button type="button" [attr.aria-pressed]="selectedRoom() === room.id" (click)="selectedRoom.set(room.id)">
+        {{ room.name }}
+      </button>
+    }
+  </div>
+
+  @for (room of visibleRooms(); track room.id) {
+    <section class="room" [attr.aria-labelledby]="'room-' + room.id">
+      <h2 class="room__title" [id]="'room-' + room.id">
+        <app-icon [name]="room.icon" />
+        {{ room.name }}
+      </h2>
+
+      <ul class="devices">
+        @for (device of room.devices; track device.id) {
+          <li class="device hv-surface" [class.is-on]="device.on">
+            <div class="device__head">
+              <span class="device__icon" aria-hidden="true"><app-icon [name]="iconFor(device)" style="--icon-size: 1.6rem" /></span>
+              <div class="device__text">
+                <p class="device__name">{{ device.name }}</p>
+                <p class="device__state">{{ stateLabel(device) }}</p>
+              </div>
+              <p-toggleswitch
+                [ngModel]="device.on"
+                [ariaLabel]="device.name + ' : ' + (device.on ? 'allumé' : 'éteint')"
+                (onChange)="home.toggle(room.id, device.id)"
+              />
+            </div>
+
+            @if (device.kind === 'light' && device.on) {
+              <p-slider
+                class="device__slider"
+                [min]="5"
+                [max]="100"
+                [step]="5"
+                [ngModel]="device.value"
+                [ariaLabel]="'Luminosité de ' + device.name"
+                (onChange)="setBrightness(room.id, device, $event)"
+              />
+            }
+
+            @if (device.kind === 'thermostat' && device.on) {
+              <div class="device__temp" role="group" [attr.aria-label]="'Consigne de ' + device.name">
+                <button
+                  type="button"
+                  class="hv-btn hv-btn--ghost"
+                  aria-label="Baisser d'un degré"
+                  [disabled]="device.value <= minTemp"
+                  (click)="stepTemperature(room.id, device, -1)"
+                >
+                  −
+                </button>
+                <output class="device__temp-value" aria-live="polite">{{ device.value }} °C</output>
+                <button
+                  type="button"
+                  class="hv-btn hv-btn--ghost"
+                  aria-label="Monter d'un degré"
+                  [disabled]="device.value >= maxTemp"
+                  (click)="stepTemperature(room.id, device, 1)"
+                >
+                  +
+                </button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>
