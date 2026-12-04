@@ -56,10 +56,10 @@ $font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system
   --hv-event-sport: #7ddc3a;
   --hv-event-family: #ffb02e;
 
-  --hv-tile-blue: linear-gradient(145deg, #2c4fd0, #1f3a9c);
-  --hv-tile-violet: linear-gradient(145deg, #5b3fc2, #3f2c94);
-  --hv-tile-teal: linear-gradient(145deg, #1f7a72, #165a58);
-  --hv-tile-indigo: linear-gradient(145deg, #2f55c9, #25409c);
+  --hv-tile-blue: linear-gradient(145deg, rgba(44, 79, 208, 0.9), rgba(31, 58, 156, 0.9));
+  --hv-tile-violet: linear-gradient(145deg, rgba(91, 63, 194, 0.9), rgba(63, 44, 148, 0.9));
+  --hv-tile-teal: linear-gradient(145deg, rgba(31, 122, 114, 0.9), rgba(22, 90, 88, 0.9));
+  --hv-tile-indigo: linear-gradient(145deg, rgba(47, 85, 201, 0.9), rgba(37, 64, 156, 0.9));
   --hv-on-tile: #fff;
 
   --hv-avatar-cyan: linear-gradient(145deg, #2dd4e6, #2563eb);
@@ -102,8 +102,8 @@ $font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system
   --hv-event-sport: #3f8a0d;
   --hv-event-family: #b86a00;
 
-  --hv-tile-blue: linear-gradient(145deg, #3d63e0, #2a49b8);
-  --hv-tile-violet: linear-gradient(145deg, #6a4bd0, #4c36a8);
-  --hv-tile-teal: linear-gradient(145deg, #1d8a80, #166c68);
-  --hv-tile-indigo: linear-gradient(145deg, #3a62d8, #2c4cb0);
+  --hv-tile-blue: linear-gradient(145deg, rgba(61, 99, 224, 0.9), rgba(42, 73, 184, 0.9));
+  --hv-tile-violet: linear-gradient(145deg, rgba(106, 75, 208, 0.9), rgba(76, 54, 168, 0.9));
+  --hv-tile-teal: linear-gradient(145deg, rgba(29, 138, 128, 0.9), rgba(22, 108, 104, 0.9));
+  --hv-tile-indigo: linear-gradient(145deg, rgba(58, 98, 216, 0.9), rgba(44, 76, 176, 0.9));
 }
