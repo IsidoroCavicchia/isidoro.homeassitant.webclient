@@ -16,8 +16,8 @@ export const authConfig: AuthConfig = {
   authority: 'https://isidorosecureapi-production.up.railway.app',
   clientId: 'isidoro-spa',
   redirectUri: 'https://isidorohomeassitantwebclient.vercel.app/callback',
-  postLogoutRedirectUri: 'https://isidorohomeassitantwebclient.vercel.app',
-  scope: 'openid profile api',
+  postLogoutRedirectUri: 'https://isidorohomeassitantwebclient.vercel.app/',
+  scope: 'openid profile api email username image',
   apiUrl: 'https://isidorosecureapi-production.up.railway.app',
   renewBeforeExpirySeconds: 60,
 };
