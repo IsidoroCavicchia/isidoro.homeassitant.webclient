@@ -1,13 +1,20 @@
 ﻿import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { App } from './app';
+import { AUTH_CONFIG, authConfig } from './core/auth/auth.config';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([]), MessageService],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        { provide: AUTH_CONFIG, useValue: authConfig },
+        MessageService,
+      ],
     }).compileComponents();
   });
 

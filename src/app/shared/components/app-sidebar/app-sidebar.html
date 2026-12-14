@@ -33,5 +33,8 @@
       <span class="theme__option" [class.is-on]="!theme.isDark()"><app-icon name="sun" style="--icon-size: 1.1rem" /></span>
     </button>
     <app-profile-switcher variant="avatar" />
+    @if (auth.isAuthenticated()) {
+      <button type="button" aria-label="Se déconnecter" (click)="auth.logout()">Déconnexion</button>
+    }
   </div>
 </nav>
