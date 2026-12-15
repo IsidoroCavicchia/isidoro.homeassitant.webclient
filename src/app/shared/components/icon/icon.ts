@@ -69,6 +69,7 @@ const ICON_PATHS: Record<IconName, readonly string[]> = {
   utensils: ['M7 3v7a2 2 0 0 0 2 0V3', 'M8 3v18', 'M17 21V3c-2.5 1.5-3 4-3 7 0 1.5 1 2 3 2'],
   monitor: ['M4 5h16v11H4z', 'M9 20h6', 'M12 16v4'],
   info: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 11v5', 'M12 8h.01'],
+  logout: ['M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4', 'M16 8l4 4-4 4', 'M20 12H9'],
 };
 
 @Component({

@@ -3,7 +3,7 @@ import { Profile, ProfileId } from '../../shared/models/profile.model';
 import { Account, AuthService } from '../auth/auth.service';
 
 const FALLBACK: Profile = { id: '', name: 'Utilisateur', initials: 'U', tone: 'cyan' };
-const IMAGE_PATTERN = /^data:image\/[a-z0-9.+-]+;base64,/i;
+const IMAGE_PATTERN = /^data:image\//i;
 
 function toProfile({ user }: Account): Profile {
   const name = user.name ?? user.preferred_username ?? user.username ?? user.email ?? FALLBACK.name;
