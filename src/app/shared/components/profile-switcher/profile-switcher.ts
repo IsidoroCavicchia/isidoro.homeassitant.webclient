@@ -16,7 +16,7 @@ import { Icon } from '../icon/icon';
       class="trigger"
       aria-haspopup="dialog"
       [class.trigger--pill]="variant() === 'pill'"
-      [attr.aria-label]="'Profil actif : ' + profiles.current().name + '. Changer de profil'"
+      [attr.aria-label]="'Compte actif : ' + profiles.current().name + '. Changer de compte'"
       (click)="menu.toggle($event)"
     >
       <app-avatar [profile]="profiles.current()" style="--avatar-size: 2.25rem" />
@@ -26,11 +26,10 @@ import { Icon } from '../icon/icon';
       }
     </button>
 
-    <p-popover #menu ariaLabel="Choisir un profil">
+    <p-popover #menu ariaLabel="Choisir un compte">
       <div class="hv-menu">
-        <p class="hv-menu__hint">Simulation d'interface, sans authentification réelle.</p>
-        <div role="radiogroup" aria-label="Profil" class="hv-menu">
-          @for (profile of profiles.profiles; track profile.id) {
+        <div role="radiogroup" aria-label="Compte" class="hv-menu">
+          @for (profile of profiles.profiles(); track profile.id) {
             <button
               type="button"
               class="hv-menu__item"
@@ -46,6 +45,10 @@ import { Icon } from '../icon/icon';
             </button>
           }
         </div>
+        <button type="button" class="hv-menu__item" (click)="profiles.add(); menu.hide()">
+          <app-icon name="users" />
+          <span class="hv-menu__label">Ajouter un compte</span>
+        </button>
         <a class="hv-menu__item" routerLink="/settings" (click)="menu.hide()">
           <app-icon name="users" />
           <span class="hv-menu__label">Gérer les comptes</span>
@@ -92,8 +95,8 @@ export class ProfileSwitcher {
 
   protected select(profile: Profile): void {
     if (profile.id !== this.profiles.currentId()) {
-      this.profiles.select(profile.id);
-      this.toast.show(`Profil simulé : ${profile.name}`);
+      void this.profiles.select(profile.id);
+      this.toast.show(`Compte actif : ${profile.name}`);
     }
   }
 }

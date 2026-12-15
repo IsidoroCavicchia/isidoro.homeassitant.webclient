@@ -1,4 +1,4 @@
-import { PROFILE_IDS, ProfileId } from './profile.model';
+import { ProfileId } from './profile.model';
 
 export interface Task {
   readonly id: string;
@@ -30,5 +30,5 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function isPerProfileStore<T>(value: unknown): value is Record<ProfileId, T[]> {
-  return isRecord(value) && PROFILE_IDS.every((id) => Array.isArray(value[id]));
+  return isRecord(value) && Object.values(value).every(Array.isArray);
 }

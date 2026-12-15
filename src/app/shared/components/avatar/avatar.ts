@@ -3,7 +3,15 @@ import { Profile } from '../../models/profile.model';
 
 @Component({
   selector: 'app-avatar',
-  template: `<span class="avatar" [attr.data-tone]="profile().tone" aria-hidden="true">{{ profile().initials }}</span>`,
+  template: `
+    <span class="avatar" [attr.data-tone]="profile().tone" aria-hidden="true">
+      @if (profile().image; as image) {
+        <img class="avatar__img" [src]="image" alt="" />
+      } @else {
+        {{ profile().initials }}
+      }
+    </span>
+  `,
   styles: `
     :host {
       display: inline-flex;
@@ -12,6 +20,7 @@ import { Profile } from '../../models/profile.model';
     .avatar {
       display: grid;
       place-items: center;
+      overflow: hidden;
       width: var(--avatar-size, 2.5rem);
       height: var(--avatar-size, 2.5rem);
       border-radius: 50%;
@@ -25,6 +34,12 @@ import { Profile } from '../../models/profile.model';
     }
     .avatar[data-tone='rose'] {
       background: var(--hv-avatar-rose);
+    }
+    .avatar__img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
     }
   `,
 })

@@ -1,5 +1,4 @@
 import { computed, effect, inject, Service, signal } from '@angular/core';
-import { TASKS_MOCK } from '../../mock-data/notes.mock';
 import { isPerProfileStore, Task } from '../../shared/models/notes.model';
 import { ProfileId } from '../../shared/models/profile.model';
 import { createId, readStorage, writeStorage } from '../utils/storage';
@@ -11,10 +10,10 @@ const STORAGE_KEY = 'ha.tasks';
 export class TasksService {
   private readonly profile = inject(ProfileService);
   private readonly store = signal<Record<ProfileId, Task[]>>(
-    readStorage(STORAGE_KEY, TASKS_MOCK, isPerProfileStore<Task>),
+    readStorage(STORAGE_KEY, {}, isPerProfileStore<Task>),
   );
 
-  readonly tasks = computed(() => this.store()[this.profile.currentId()]);
+  readonly tasks = computed(() => this.store()[this.profile.currentId()] ?? []);
   readonly remaining = computed(() => this.tasks().filter((task) => !task.done).length);
 
   constructor() {
@@ -35,6 +34,6 @@ export class TasksService {
 
   private updateCurrent(change: (tasks: Task[]) => Task[]): void {
     const id = this.profile.currentId();
-    this.store.update((store) => ({ ...store, [id]: change(store[id]) }));
+    this.store.update((store) => ({ ...store, [id]: change(store[id] ?? []) }));
   }
 }

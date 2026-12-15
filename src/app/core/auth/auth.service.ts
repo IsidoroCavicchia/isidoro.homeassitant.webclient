@@ -3,6 +3,7 @@ import { computed, DOCUMENT, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AUTH_CONFIG } from './auth.config';
+import { readStorage, writeStorage } from '../utils/storage';
 import { codeChallengeS256, randomString } from './pkce';
 
 interface TokenResponse {
@@ -22,7 +23,26 @@ export interface UserProfile {
   readonly sub: string;
   readonly name?: string;
   readonly preferred_username?: string;
+  readonly username?: string;
   readonly email?: string;
+  /** Image encodée en data URI (scope `image`). */
+  readonly image?: string;
+  readonly picture?: string;
+}
+
+export interface Account {
+  readonly session: Session;
+  readonly user: UserProfile;
+}
+
+interface StoredAuth {
+  readonly active: string | null;
+  readonly accounts: readonly Account[];
+}
+
+interface LoginOptions {
+  /** Force l'écran de connexion pour ajouter un autre compte. */
+  readonly addAccount?: boolean;
 }
 
 export interface AuthCallbackMessage {
@@ -32,10 +52,24 @@ export interface AuthCallbackMessage {
   readonly error: string | null;
 }
 
-const SESSION_KEY = 'auth.session';
+const ACCOUNTS_KEY = 'auth.accounts';
 const PKCE_KEY = 'auth.pkce';
 const RETURN_URL_KEY = 'auth.returnUrl';
 const SILENT_TIMEOUT_MS = 10_000;
+
+function isAccount(value: unknown): value is Account {
+  const { session, user } = (value ?? {}) as { session?: Partial<Session>; user?: Partial<UserProfile> };
+  return (
+    typeof session?.accessToken === 'string' &&
+    typeof session.expiresAt === 'number' &&
+    typeof user?.sub === 'string'
+  );
+}
+
+function isStoredAuth(value: unknown): value is StoredAuth {
+  const accounts = (value as { accounts?: unknown } | null)?.accounts;
+  return Array.isArray(accounts) && accounts.every(isAccount);
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -44,28 +78,72 @@ export class AuthService {
   private readonly config = inject(AUTH_CONFIG);
   private readonly document = inject(DOCUMENT);
 
-  private readonly session = signal<Session | null>(this.restoreSession());
+  private readonly stored = readStorage<StoredAuth>(
+    ACCOUNTS_KEY,
+    { active: null, accounts: [] },
+    isStoredAuth,
+  );
+  private readonly _accounts = signal<readonly Account[]>(this.stored.accounts);
+  private readonly activeSub = signal<string | null>(
+    typeof this.stored.active === 'string' ? this.stored.active : null,
+  );
   private renewTimer: ReturnType<typeof setTimeout> | undefined;
 
-  readonly user = signal<UserProfile | null>(null);
+  readonly accounts = this._accounts.asReadonly();
+  readonly activeAccount = computed(
+    () => this._accounts().find((account) => account.user.sub === this.activeSub()) ?? null,
+  );
+  readonly user = computed(() => this.activeAccount()?.user ?? null);
   readonly isAuthenticated = computed(() => {
-    const session = this.session();
-    return session !== null && session.expiresAt > Date.now();
+    const session = this.activeAccount()?.session;
+    return !!session && session.expiresAt > Date.now();
   });
   readonly accessToken = computed(() =>
-    this.isAuthenticated() ? this.session()!.accessToken : null,
+    this.isAuthenticated() ? this.activeAccount()!.session.accessToken : null,
   );
 
   constructor() {
     if (this.isAuthenticated()) {
       this.scheduleRenewal();
-      void this.loadUserInfo();
+      void this.refreshUser();
     }
   }
 
-  login(returnUrl = '/'): Promise<void> {
+  login(returnUrl = '/', options: LoginOptions = {}): Promise<void> {
     sessionStorage.setItem(RETURN_URL_KEY, returnUrl);
-    return this.redirectToAuthorize(false);
+    return this.redirectToAuthorize(options);
+  }
+
+  addAccount(returnUrl = '/'): Promise<void> {
+    return this.login(returnUrl, { addAccount: true });
+  }
+
+  /** Active un compte déjà connecté ; renouvelle ou redemande une connexion si son jeton a expiré. */
+  async switchAccount(sub: string): Promise<void> {
+    const account = this._accounts().find((candidate) => candidate.user.sub === sub);
+    if (!account || sub === this.activeSub()) {
+      return;
+    }
+    clearTimeout(this.renewTimer);
+    this.setState(this._accounts(), sub);
+    if (account.session.expiresAt > Date.now()) {
+      this.scheduleRenewal();
+      void this.refreshUser();
+    } else if (!(await this.renew(sub))) {
+      await this.login(this.router.url);
+    }
+  }
+
+  /** Retire un compte de ce navigateur. */
+  removeAccount(sub: string): void {
+    if (sub === this.activeSub()) {
+      this.logout();
+      return;
+    }
+    this.setState(
+      this._accounts().filter((account) => account.user.sub !== sub),
+      this.activeSub(),
+    );
   }
 
   /** Échange le code reçu sur /callback contre des jetons puis revient à la page demandée. */
@@ -80,8 +158,17 @@ export class AuthService {
     await this.router.navigateByUrl(returnUrl, { replaceUrl: true });
   }
 
+  /** Déconnecte le compte actif ; l'IdP n'est déconnecté que lorsqu'il ne reste aucun compte. */
   logout(): void {
-    const idToken = this.session()?.idToken;
+    const active = this.activeAccount();
+    const remaining = this._accounts().filter((account) => account !== active);
+    clearTimeout(this.renewTimer);
+    if (remaining.length > 0) {
+      this.setState(remaining, null);
+      void this.switchAccount(remaining[0].user.sub);
+      return;
+    }
+    const idToken = active?.session.idToken;
     this.clear();
     const params = new URLSearchParams({
       post_logout_redirect_uri: this.config.postLogoutRedirectUri,
@@ -94,12 +181,12 @@ export class AuthService {
   }
 
   /** Renouvellement silencieux via un iframe (prompt=none) : aucun refresh token n'est requis. */
-  async renew(): Promise<boolean> {
+  async renew(expectedSub = this.activeSub() ?? undefined): Promise<boolean> {
     const view = this.document.defaultView;
     if (!view) {
       return false;
     }
-    const url = await this.prepareAuthorizeUrl(true);
+    const url = await this.prepareAuthorizeUrl({ silent: true });
     const iframe = this.document.createElement('iframe');
     iframe.hidden = true;
     iframe.setAttribute('aria-hidden', 'true');
@@ -129,21 +216,22 @@ export class AuthService {
       if (message.error) {
         throw new Error(message.error);
       }
-      await this.exchangeCode(message.code, message.state);
+      await this.exchangeCode(message.code, message.state, expectedSub);
       return true;
     } catch {
-      this.clear();
       return false;
     } finally {
       iframe.remove();
     }
   }
 
-  private async redirectToAuthorize(silent: boolean): Promise<void> {
-    this.document.defaultView!.location.assign(await this.prepareAuthorizeUrl(silent));
+  private async redirectToAuthorize(options: LoginOptions): Promise<void> {
+    this.document.defaultView!.location.assign(await this.prepareAuthorizeUrl(options));
   }
 
-  private async prepareAuthorizeUrl(silent: boolean): Promise<string> {
+  private async prepareAuthorizeUrl(
+    options: LoginOptions & { readonly silent?: boolean },
+  ): Promise<string> {
     const verifier = randomString(48);
     const state = randomString(16);
     sessionStorage.setItem(PKCE_KEY, JSON.stringify({ verifier, state }));
@@ -156,13 +244,25 @@ export class AuthService {
       code_challenge: await codeChallengeS256(verifier),
       code_challenge_method: 'S256',
     });
-    if (silent) {
+    if (options.silent) {
       params.set('prompt', 'none');
+    } else if (options.addAccount) {
+      params.set('prompt', 'login');
+    } else {
+      const user = this.user();
+      const hint = user?.preferred_username ?? user?.username ?? user?.email;
+      if (hint) {
+        params.set('login_hint', hint);
+      }
     }
     return `${this.config.authority}/connect/authorize?${params}`;
   }
 
-  private async exchangeCode(code: string | null, state: string | null): Promise<void> {
+  private async exchangeCode(
+    code: string | null,
+    state: string | null,
+    expectedSub?: string,
+  ): Promise<void> {
     const stored = sessionStorage.getItem(PKCE_KEY);
     sessionStorage.removeItem(PKCE_KEY);
     const pkce = stored ? (JSON.parse(stored) as { verifier: string; state: string }) : null;
@@ -185,27 +285,57 @@ export class AuthService {
       idToken: token.id_token,
       expiresAt: Date.now() + token.expires_in * 1000,
     };
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    this.session.set(session);
+    const user = await this.fetchUser(session.accessToken);
+    if (expectedSub && user.sub !== expectedSub) {
+      throw new Error('Compte inattendu');
+    }
+    const account: Account = { session, user };
+    const accounts = this._accounts();
+    const exists = accounts.some((candidate) => candidate.user.sub === user.sub);
+    this.setState(
+      exists
+        ? accounts.map((candidate) => (candidate.user.sub === user.sub ? account : candidate))
+        : [...accounts, account],
+      user.sub,
+    );
     this.scheduleRenewal();
-    await this.loadUserInfo();
   }
 
-  private async loadUserInfo(): Promise<void> {
-    try {
-      this.user.set(
-        await firstValueFrom(
-          this.http.get<UserProfile>(`${this.config.authority}/connect/userinfo`),
-        ),
-      );
-    } catch {
-      this.user.set(null);
+  private fetchUser(accessToken: string): Promise<UserProfile> {
+    return firstValueFrom(
+      this.http.get<UserProfile>(`${this.config.authority}/connect/userinfo`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      }),
+    );
+  }
+
+  private async refreshUser(): Promise<void> {
+    const active = this.activeAccount();
+    if (!active) {
+      return;
     }
+    try {
+      const user = await this.fetchUser(active.session.accessToken);
+      if (user.sub === active.user.sub) {
+        this.setState(
+          this._accounts().map((account) => (account.user.sub === user.sub ? { ...account, user } : account)),
+          this.activeSub(),
+        );
+      }
+    } catch {
+      // Les informations déjà enregistrées restent affichées.
+    }
+  }
+
+  private setState(accounts: readonly Account[], active: string | null): void {
+    this._accounts.set(accounts);
+    this.activeSub.set(active);
+    writeStorage(ACCOUNTS_KEY, { active, accounts } satisfies StoredAuth);
   }
 
   private scheduleRenewal(): void {
     clearTimeout(this.renewTimer);
-    const session = this.session();
+    const session = this.activeAccount()?.session;
     if (!session) {
       return;
     }
@@ -222,18 +352,7 @@ export class AuthService {
 
   private clear(): void {
     clearTimeout(this.renewTimer);
-    sessionStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(PKCE_KEY);
-    this.session.set(null);
-    this.user.set(null);
-  }
-
-  private restoreSession(): Session | null {
-    try {
-      const raw = sessionStorage.getItem(SESSION_KEY);
-      return raw ? (JSON.parse(raw) as Session) : null;
-    } catch {
-      return null;
-    }
+    this.setState([], null);
   }
 }

@@ -1,5 +1,5 @@
 <div class="hv-page">
-  <app-page-header heading="Paramètres" subtitle="Apparence, profil et préférences d'interface" />
+  <app-page-header heading="Paramètres" subtitle="Apparence, comptes et préférences d'interface" />
 
   <section class="block hv-surface" aria-labelledby="set-theme">
     <h2 id="set-theme">Apparence</h2>
@@ -20,9 +20,9 @@
   </section>
 
   <section class="block hv-surface" aria-labelledby="set-profile">
-    <h2 id="set-profile">Profil courant</h2>
-    <div class="choices" role="radiogroup" aria-label="Profil">
-      @for (profile of profiles.profiles; track profile.id) {
+    <h2 id="set-profile">Comptes connectés</h2>
+    <div class="choices" role="radiogroup" aria-label="Compte actif">
+      @for (profile of profiles.profiles(); track profile.id) {
         <button
           type="button"
           class="choice"
@@ -34,10 +34,14 @@
           {{ profile.name }}
         </button>
       }
+      <button type="button" class="choice" (click)="profiles.add()">
+        <app-icon name="users" />
+        Ajouter un compte
+      </button>
     </div>
     <p class="note">
       <app-icon name="info" style="--icon-size: 1.2rem" />
-      Simulation d'interface uniquement : le changement de profil n'est ni une sécurité ni une authentification.
+      Chaque compte conserve sa propre session ; ses notes et tâches sont séparées.
     </p>
   </section>
 

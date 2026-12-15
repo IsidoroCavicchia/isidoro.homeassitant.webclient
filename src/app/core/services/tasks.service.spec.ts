@@ -1,11 +1,17 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ProfileService } from './profile.service';
 import { TasksService } from './tasks.service';
 
 describe('TasksService', () => {
+  const currentId = signal('user-a');
+
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({});
+    currentId.set('user-a');
+    TestBed.configureTestingModule({
+      providers: [{ provide: ProfileService, useValue: { currentId } }],
+    });
   });
 
   it('adds and toggles a task for the current profile', () => {
@@ -21,14 +27,14 @@ describe('TasksService', () => {
   });
 
   it('keeps tasks separate per profile', () => {
-    const profile = TestBed.inject(ProfileService);
     const tasks = TestBed.inject(TasksService);
 
-    profile.select('isidoro');
-    const isidoroTitles = tasks.tasks().map((task) => task.title);
-    profile.select('alyssa');
+    tasks.add('Pour A');
+    currentId.set('user-b');
 
-    expect(tasks.tasks().map((task) => task.title)).not.toEqual(isidoroTitles);
+    expect(tasks.tasks()).toEqual([]);
+    currentId.set('user-a');
+    expect(tasks.tasks().map((task) => task.title)).toEqual(['Pour A']);
   });
 
   it('counts remaining tasks', () => {

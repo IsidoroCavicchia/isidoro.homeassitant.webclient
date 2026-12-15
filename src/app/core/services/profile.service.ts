@@ -1,27 +1,47 @@
-import { computed, effect, Service, signal } from '@angular/core';
-import { PROFILES_MOCK } from '../../mock-data/profiles.mock';
-import { isProfileId, Profile, ProfileId } from '../../shared/models/profile.model';
-import { readStorage, writeStorage } from '../utils/storage';
+import { computed, inject, Service } from '@angular/core';
+import { Profile, ProfileId } from '../../shared/models/profile.model';
+import { Account, AuthService } from '../auth/auth.service';
 
-const STORAGE_KEY = 'ha.profile';
+const FALLBACK: Profile = { id: '', name: 'Utilisateur', initials: 'U', tone: 'cyan' };
+const IMAGE_PATTERN = /^data:image\/[a-z0-9.+-]+;base64,/i;
 
-/** Simulation d'interface : aucun contrôle d'accès réel n'est effectué. */
+function toProfile({ user }: Account): Profile {
+  const name = user.name ?? user.preferred_username ?? user.username ?? user.email ?? FALLBACK.name;
+  const image = user.image ?? user.picture;
+  let hash = 0;
+  for (const char of user.sub) {
+    hash = (hash * 31 + char.charCodeAt(0)) | 0;
+  }
+  return {
+    id: user.sub,
+    name,
+    initials: name.trim().charAt(0).toUpperCase() || FALLBACK.initials,
+    tone: hash % 2 === 0 ? 'cyan' : 'rose',
+    image: image && IMAGE_PATTERN.test(image) ? image : undefined,
+  };
+}
+
+/** Comptes connectés sur ce navigateur ; le compte actif détermine la session utilisée. */
 @Service()
 export class ProfileService {
-  readonly profiles: readonly Profile[] = PROFILES_MOCK;
+  private readonly auth = inject(AuthService);
 
-  private readonly _currentId = signal<ProfileId>(readStorage(STORAGE_KEY, 'isidoro', isProfileId));
+  readonly profiles = computed(() => this.auth.accounts().map(toProfile));
+  readonly current = computed(() => {
+    const account = this.auth.activeAccount();
+    return account ? toProfile(account) : FALLBACK;
+  });
+  readonly currentId = computed<ProfileId>(() => this.current().id);
 
-  readonly currentId = this._currentId.asReadonly();
-  readonly current = computed(
-    () => this.profiles.find((profile) => profile.id === this._currentId()) ?? this.profiles[0],
-  );
-
-  constructor() {
-    effect(() => writeStorage(STORAGE_KEY, this._currentId()));
+  select(id: ProfileId): Promise<void> {
+    return this.auth.switchAccount(id);
   }
 
-  select(id: ProfileId): void {
-    this._currentId.set(id);
+  add(): Promise<void> {
+    return this.auth.addAccount();
+  }
+
+  remove(id: ProfileId): void {
+    this.auth.removeAccount(id);
   }
 }
