@@ -21,14 +21,14 @@ import { Profile } from '../../models/profile.model';
       display: grid;
       place-items: center;
       overflow: hidden;
-      width: var(--avatar-size, 2.5rem);
-      height: var(--avatar-size, 2.5rem);
+      width: var(--avatar-size, 3rem);
+      height: var(--avatar-size, 3rem);
       border-radius: 50%;
       border: 2px solid var(--hv-border);
       color: #fff;
       font-family: var(--hv-font-display);
       font-weight: 700;
-      font-size: calc(var(--avatar-size, 2.5rem) * 0.42);
+      font-size: calc(var(--avatar-size, 3rem) * 0.42);
       background: var(--hv-avatar-cyan);
       user-select: none;
     }

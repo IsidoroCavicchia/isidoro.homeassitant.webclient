@@ -71,28 +71,20 @@
 }
 
 .theme {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  min-height: var(--hv-touch);
-  padding: 3px;
-  border: 1px solid var(--hv-border);
-  border-radius: var(--hv-radius-pill);
-  background: var(--hv-surface-raised);
-  color: var(--hv-text-muted);
-}
-
-.theme__option {
   display: grid;
   place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
+  width: var(--hv-touch);
+  height: var(--hv-touch);
+  padding: 0;
+  border: 1px solid var(--hv-border);
   border-radius: 50%;
+  background: var(--hv-surface-raised);
+  color: var(--hv-text-muted);
   transition:
     background-color var(--hv-duration) var(--hv-ease),
     color var(--hv-duration) var(--hv-ease);
 
-  &.is-on {
+  &:hover {
     background: var(--hv-accent-strong);
     color: var(--hv-on-accent);
   }

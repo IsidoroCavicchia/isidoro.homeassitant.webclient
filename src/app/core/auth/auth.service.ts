@@ -35,6 +35,15 @@ export interface Account {
   readonly user: UserProfile;
 }
 
+/** Réponse de `GET /api/account` (GetUserResponse). */
+interface AccountResponse {
+  readonly id: string;
+  readonly username: string;
+  readonly lastConnect: string;
+  readonly image?: string;
+  readonly email?: string;
+}
+
 interface StoredAuth {
   readonly active: string | null;
   readonly accounts: readonly Account[];
@@ -56,6 +65,50 @@ const ACCOUNTS_KEY = 'auth.accounts';
 const PKCE_KEY = 'auth.pkce';
 const RETURN_URL_KEY = 'auth.returnUrl';
 const SILENT_TIMEOUT_MS = 10_000;
+
+const CLAIM_URI = 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/';
+const IMAGE_CLAIM = /(image|picture|avatar|photo)$/i;
+
+function decodeJwt(token: string | undefined): Record<string, unknown> {
+  try {
+    const payload = token?.split('.')[1];
+    if (!payload) {
+      return {};
+    }
+    const binary = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+    const json = new TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0)));
+    return JSON.parse(json) as Record<string, unknown>;
+  } catch {
+    return {};
+  }
+}
+
+function firstString(raw: Record<string, unknown>, ...keys: string[]): string | undefined {
+  for (const key of keys) {
+    const value = raw[key];
+    if (typeof value === 'string' && value) {
+      return value;
+    }
+  }
+  return undefined;
+}
+
+/** Uniformise les noms de claims (OIDC standard ou mapping .NET) et ignore les valeurs absentes. */
+function toUserClaims(raw: Record<string, unknown>): Partial<UserProfile> {
+  const imageKey = Object.keys(raw).find((key) => IMAGE_CLAIM.test(key));
+  const fullName = [raw['given_name'], raw['family_name']]
+    .filter((part): part is string => typeof part === 'string' && !!part)
+    .join(' ');
+  const claims: Partial<Record<keyof UserProfile, string | undefined>> = {
+    sub: firstString(raw, 'sub', `${CLAIM_URI}nameidentifier`),
+    name: firstString(raw, 'name', 'unique_name', `${CLAIM_URI}name`) ?? (fullName || undefined),
+    preferred_username: firstString(raw, 'preferred_username'),
+    username: firstString(raw, 'username'),
+    email: firstString(raw, 'email', `${CLAIM_URI}emailaddress`),
+    image: imageKey ? firstString(raw, imageKey) : undefined,
+  };
+  return Object.fromEntries(Object.entries(claims).filter(([, value]) => value !== undefined));
+}
 
 function isAccount(value: unknown): value is Account {
   const { session, user } = (value ?? {}) as { session?: Partial<Session>; user?: Partial<UserProfile> };
@@ -285,7 +338,7 @@ export class AuthService {
       idToken: token.id_token,
       expiresAt: Date.now() + token.expires_in * 1000,
     };
-    const user = await this.fetchUser(session.accessToken);
+    const user = await this.fetchUser(session);
     if (expectedSub && user.sub !== expectedSub) {
       throw new Error('Compte inattendu');
     }
@@ -301,12 +354,37 @@ export class AuthService {
     this.scheduleRenewal();
   }
 
-  private fetchUser(accessToken: string): Promise<UserProfile> {
-    return firstValueFrom(
-      this.http.get<UserProfile>(`${this.config.authority}/connect/userinfo`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
+  /** Fusionne les claims des jetons et de userinfo, puis complète avec l'API (`/api/account`) : image et nom d'utilisateur. */
+  private async fetchUser(session: Session): Promise<UserProfile> {
+    const headers = { Authorization: `Bearer ${session.accessToken}` };
+    const fromUserinfo = await firstValueFrom(
+      this.http.get<Record<string, unknown>>(`${this.config.authority}/connect/userinfo`, { headers }),
+    ).catch(() => ({}));
+    const user = {
+      ...toUserClaims(decodeJwt(session.accessToken)),
+      ...toUserClaims(decodeJwt(session.idToken)),
+      ...toUserClaims(fromUserinfo),
+    };
+    if (!user.sub) {
+      throw new Error('Identifiant utilisateur introuvable');
+    }
+
+    const response = await firstValueFrom(
+      this.http.get<AccountResponse | AccountResponse[]>(`${this.config.apiUrl}/api/account`, {
+        headers,
+        params: { id: user.sub },
       }),
-    );
+    ).catch(() => null);
+    const account = Array.isArray(response)
+      ? (response.find((candidate) => candidate.id === user.sub) ?? response[0])
+      : response;
+    return {
+      ...user,
+      sub: user.sub,
+      ...(account?.username && { username: account.username }),
+      ...(account?.email && { email: account.email }),
+      ...(account?.image && { image: account.image }),
+    };
   }
 
   private async refreshUser(): Promise<void> {
@@ -315,7 +393,7 @@ export class AuthService {
       return;
     }
     try {
-      const user = await this.fetchUser(active.session.accessToken);
+      const user = await this.fetchUser(active.session);
       if (user.sub === active.user.sub) {
         this.setState(
           this._accounts().map((account) => (account.user.sub === user.sub ? { ...account, user } : account)),

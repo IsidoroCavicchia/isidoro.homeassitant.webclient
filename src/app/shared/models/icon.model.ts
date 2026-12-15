@@ -34,4 +34,5 @@ export type IconName =
   | 'bed'
   | 'utensils'
   | 'monitor'
-  | 'info';
+  | 'info'
+  | 'logout';

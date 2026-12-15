@@ -1,6 +1,7 @@
 import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PopoverModule } from 'primeng/popover';
+import { AuthService } from '../../../core/auth/auth.service';
 import { ProfileService } from '../../../core/services/profile.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { Profile } from '../../models/profile.model';
@@ -19,7 +20,7 @@ import { Icon } from '../icon/icon';
       [attr.aria-label]="'Compte actif : ' + profiles.current().name + '. Changer de compte'"
       (click)="menu.toggle($event)"
     >
-      <app-avatar [profile]="profiles.current()" style="--avatar-size: 2.25rem" />
+      <app-avatar [profile]="profiles.current()" style="--avatar-size: 3rem" />
       @if (variant() === 'pill') {
         <span class="trigger__name">{{ profiles.current().name }}</span>
         <app-icon name="chevron-down" style="--icon-size: 1.1rem" />
@@ -37,7 +38,7 @@ import { Icon } from '../icon/icon';
               [attr.aria-checked]="profile.id === profiles.currentId()"
               (click)="select(profile); menu.hide()"
             >
-              <app-avatar [profile]="profile" style="--avatar-size: 2rem" />
+              <app-avatar [profile]="profile" style="--avatar-size: 3rem" />
               <span class="hv-menu__label">{{ profile.name }}</span>
               @if (profile.id === profiles.currentId()) {
                 <app-icon name="check" style="--icon-size: 1.25rem" />
@@ -53,6 +54,10 @@ import { Icon } from '../icon/icon';
           <app-icon name="users" />
           <span class="hv-menu__label">Gérer les comptes</span>
         </a>
+        <button type="button" class="hv-menu__item" (click)="auth.logout(); menu.hide()">
+          <app-icon name="logout" />
+          <span class="hv-menu__label">Se déconnecter</span>
+        </button>
       </div>
     </p-popover>
   `,
@@ -89,6 +94,7 @@ import { Icon } from '../icon/icon';
 })
 export class ProfileSwitcher {
   protected readonly profiles = inject(ProfileService);
+  protected readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
 
   readonly variant = input<'pill' | 'avatar'>('pill');

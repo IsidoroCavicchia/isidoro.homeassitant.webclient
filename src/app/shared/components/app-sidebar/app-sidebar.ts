@@ -1,6 +1,5 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService } from '../../../core/auth/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { IconName } from '../../models/icon.model';
 import { Icon } from '../icon/icon';
@@ -21,7 +20,6 @@ interface NavItem {
 })
 export class AppSidebar {
   protected readonly theme = inject(ThemeService);
-  protected readonly auth = inject(AuthService);
 
   protected readonly items: readonly NavItem[] = [
     { path: '/', label: 'Accueil', icon: 'grid', exact: true },
