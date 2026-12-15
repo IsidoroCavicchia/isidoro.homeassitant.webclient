@@ -3,17 +3,15 @@ import { CALENDAR_MOCK } from '../../mock-data/calendar.mock';
 import { CalendarEvent } from '../../shared/models/calendar.model';
 import { addDays, addMinutesToTime, toDateKey } from '../utils/date';
 import { ClockService } from './clock.service';
-import { ProfileService } from './profile.service';
 
 @Service()
 export class CalendarService {
   private readonly clock = inject(ClockService);
-  private readonly profile = inject(ProfileService);
 
   readonly eventsByDate = computed(() => {
     const today = this.clock.today();
     const grouped = new Map<string, CalendarEvent[]>();
-    for (const template of CALENDAR_MOCK[this.profile.currentId()]) {
+    for (const template of CALENDAR_MOCK) {
       const dateKey = toDateKey(addDays(today, template.dayOffset));
       const event: CalendarEvent = {
         id: template.id,

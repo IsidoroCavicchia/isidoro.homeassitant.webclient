@@ -1,5 +1,4 @@
 import { computed, effect, inject, Service, signal } from '@angular/core';
-import { NOTES_MOCK } from '../../mock-data/notes.mock';
 import { isPerProfileStore, Note, NoteDraft } from '../../shared/models/notes.model';
 import { ProfileId } from '../../shared/models/profile.model';
 import { createId, readStorage, writeStorage } from '../utils/storage';
@@ -11,10 +10,10 @@ const STORAGE_KEY = 'ha.notes';
 export class NotesService {
   private readonly profile = inject(ProfileService);
   private readonly store = signal<Record<ProfileId, Note[]>>(
-    readStorage(STORAGE_KEY, NOTES_MOCK, isPerProfileStore<Note>),
+    readStorage(STORAGE_KEY, {}, isPerProfileStore<Note>),
   );
 
-  readonly notes = computed(() => this.store()[this.profile.currentId()]);
+  readonly notes = computed(() => this.store()[this.profile.currentId()] ?? []);
   readonly pinned = computed(() => this.notes().find((note) => note.pinned));
 
   constructor() {
@@ -48,6 +47,6 @@ export class NotesService {
 
   private updateCurrent(change: (notes: Note[]) => Note[]): void {
     const id = this.profile.currentId();
-    this.store.update((store) => ({ ...store, [id]: change(store[id]) }));
+    this.store.update((store) => ({ ...store, [id]: change(store[id] ?? []) }));
   }
 }

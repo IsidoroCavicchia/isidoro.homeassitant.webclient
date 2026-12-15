@@ -1,14 +1,11 @@
-export type ProfileId = 'isidoro' | 'alyssa';
+/** Identifiant du compte connecté (claim `sub`). */
+export type ProfileId = string;
 
 export interface Profile {
   readonly id: ProfileId;
   readonly name: string;
   readonly initials: string;
   readonly tone: 'cyan' | 'rose';
-}
-
-export const PROFILE_IDS: readonly ProfileId[] = ['isidoro', 'alyssa'];
-
-export function isProfileId(value: unknown): value is ProfileId {
-  return value === 'isidoro' || value === 'alyssa';
+  /** Image en data URI, si le compte en possède une. */
+  readonly image?: string;
 }
