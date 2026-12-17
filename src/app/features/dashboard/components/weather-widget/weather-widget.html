@@ -7,21 +7,21 @@
       <h2 id="weather-title">Météo</h2>
       <p class="weather__city">
         <app-icon name="map-pin" style="--icon-size: 1.1rem" />
-        {{ weather.city }}
+        {{ weather().city }}
       </p>
     </header>
 
     <div class="weather__main">
       <div class="weather__now">
-        <app-weather-icon [condition]="weather.condition" style="--icon-size: 5.5rem" />
+        <app-weather-icon [condition]="weather().condition" style="--icon-size: 5.5rem" />
         <div>
-          <p class="weather__temp">{{ weather.temperature }}<span>°C</span></p>
-          <p class="weather__cond">{{ labels[weather.condition] }}</p>
-          <p class="weather__range">Min {{ weather.min }}° · Max {{ weather.max }}°</p>
+          <p class="weather__temp">{{ weather().temperature }}<span>°C</span></p>
+          <p class="weather__cond">{{ labels[weather().condition] }}</p>
+          <p class="weather__range">Min {{ weather().min }}° · Max {{ weather().max }}°</p>
         </div>
       </div>
 
-      <ul class="weather__forecast" aria-label="Prévisions des 3 prochains jours">
+      <ul class="weather__forecast" aria-label="Prévisions des 2 prochains jours">
         @for (day of forecast(); track day.dayOffset) {
           <li>
             <app-weather-icon [condition]="day.condition" style="--icon-size: 2rem" />
@@ -39,12 +39,12 @@
       <p>
         <app-icon name="wind" style="--icon-size: 1.4rem" />
         <span class="hv-visually-hidden">Vent :</span>
-        {{ weather.windKmh }} km/h {{ weather.windDirection }}
+        {{ weather().windKmh }} km/h {{ weather().windDirection }}
       </p>
       <p>
         <app-icon name="droplet" style="--icon-size: 1.4rem" />
         <span class="hv-visually-hidden">Probabilité de pluie :</span>
-        {{ weather.rainProbability }} %
+        {{ weather().rainProbability }} %
       </p>
     </footer>
   </div>
