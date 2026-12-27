@@ -31,16 +31,6 @@ export class WeatherWidget implements OnInit {
     return { ...WEATHER_MOCK, temperature: current, max: todayMax, min: todayMin };
   });
 
-  protected readonly forecast = computed(() => {
-    const temps = this.temperatures();
-    return WEATHER_MOCK.forecast.slice(0, 2).map((day, i) => ({
-      ...day,
-      max: temps[3 + i * 2] ?? day.max,
-      min: temps[4 + i * 2] ?? day.min,
-      date: addDays(this.today(), day.dayOffset),
-    }));
-  });
-
   ngOnInit(): void {
     this.weatherService
       .getWeatherForecast()
